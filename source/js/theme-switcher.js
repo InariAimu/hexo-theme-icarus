@@ -24,14 +24,89 @@ function setCookie(name,value,days) {
   document.cookie = name + "=" + (value || "")  + expires + "; path=/";
 }
 
+let giscusThemeObserver = null;
+let giscusThemeRetryTimer = null;
+
+function getGiscusTheme(isDark) {
+    return isDark ? 'dark_dimmed' : 'light';
+}
+
 function changeGiscusTheme (theme) {
+    const script = document.querySelector('script[src="https://giscus.app/client.js"]');
+    if (script) {
+        script.setAttribute('data-theme', theme);
+    }
+
+    const isGiscusLoaded = (iframe) => {
+        if (iframe.dataset.giscusLoaded === 'true') return true;
+        try {
+            return !iframe.contentDocument;
+        } catch (e) {
+            return true;
+        }
+    };
+
+    const watchGiscusLoad = (iframe) => {
+        if (iframe.dataset.giscusLoadListener === 'true') return;
+
+        iframe.dataset.giscusLoadListener = 'true';
+        iframe.addEventListener('load', () => {
+            iframe.dataset.giscusLoaded = 'true';
+            sendTheme();
+            retryTheme();
+        }, { once: true });
+    };
+
+    const sendTheme = () => {
     const iframe = document.querySelector('iframe.giscus-frame');
-    if (!iframe) return;
+        if (!iframe) return null;
+        watchGiscusLoad(iframe);
+        if (!isGiscusLoaded(iframe)) return iframe;
+
     iframe.contentWindow.postMessage({ giscus: {
         setConfig: {
         theme: theme
         }
     } }, 'https://giscus.app');
+        return iframe;
+    };
+
+    const retryTheme = () => {
+        if (giscusThemeRetryTimer) {
+            clearInterval(giscusThemeRetryTimer);
+        }
+
+        let attempts = 0;
+        giscusThemeRetryTimer = setInterval(() => {
+            attempts += 1;
+            sendTheme();
+
+            if (attempts >= 20) {
+                clearInterval(giscusThemeRetryTimer);
+                giscusThemeRetryTimer = null;
+            }
+        }, 250);
+    };
+
+    const iframe = sendTheme();
+    if (iframe) {
+        retryTheme();
+        return;
+    }
+
+    if (giscusThemeObserver) {
+        giscusThemeObserver.disconnect();
+    }
+
+    giscusThemeObserver = new MutationObserver(() => {
+        const iframe = sendTheme();
+        if (iframe) {
+            retryTheme();
+            giscusThemeObserver.disconnect();
+            giscusThemeObserver = null;
+        }
+    });
+    giscusThemeObserver.observe(document.body, { childList: true, subtree: true });
 }
 
 const _get_browser_dark = () => {
@@ -47,6 +122,12 @@ const _get_dark_theme = () => {
   let cookie = getCookie('theme-mode');
   if(!cookie) return null;
   return cookie == 'dark';
+};
+
+const _get_current_dark_theme = () => {
+  let cookie = _get_dark_theme();
+  if(cookie != null) return cookie;
+  return _get_browser_dark();
 };
 
 const _enable_animation = (b) => {
@@ -84,8 +165,7 @@ const _download_themes = () => {
 
 // apply theme on start
 _download_themes()
-  .then(_ => _get_dark_theme())
-  .then(val => { if(val != null) return val; else return _get_browser_dark(); })
+  .then(_ => _get_current_dark_theme())
   .then(val => { document.querySelector('#theme-switcher').innerHTML = thememode[val ? 'dark' : 'light']; return val; })
   .then(val => { _save_dark_theme(val); return val; });
 
@@ -93,7 +173,7 @@ _download_themes()
 // mount onclick event for button
 document.addEventListener('DOMContentLoaded', async () => {
 
-  let _is_dark = _get_dark_theme();
+  let _is_dark = _get_current_dark_theme();
 
   let button = document.querySelector('.navbar-item[title="Dark Mode"]');
   let icon = document.querySelector('.navbar-item[title="Dark Mode"] > i');
@@ -102,18 +182,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   button.attributes.removeNamedItem('target');
   button.attributes.removeNamedItem('href');
 
-  // apply icon
-  if(_is_dark)
-    button.classList.add('is-active');
-  else
-    button.classList.remove('is-active');
-  
-  icon.className = _get_dark_theme() ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
+  button.classList.remove('is-active');
+
+  icon.className = _is_dark ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
 
   const hljs_css = document.getElementById('hljs-theme');
   hljs_css.setAttribute('href', _is_dark ? hljs_css.getAttribute('dark') : hljs_css.getAttribute('light'));
 
-  changeGiscusTheme(_is_dark ? 'dark' : 'light')
+  changeGiscusTheme(getGiscusTheme(_is_dark))
 
   // handle event
   button.onclick = async() => {
@@ -130,10 +206,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     let switcher = document.querySelector('#theme-switcher');
     switcher.innerHTML = thememode[is_darkmode ? 'dark' : 'light'];
 
-    if(is_darkmode)
-      button.classList.add('is-active');
-    else
-      button.classList.remove('is-active');
+    button.classList.remove('is-active');
 
     let icon = document.querySelector('.navbar-item[title="Dark Mode"] > i');
     icon.className = is_darkmode ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
@@ -141,7 +214,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const hljs_css = document.getElementById('hljs-theme');
     hljs_css.setAttribute('href', is_darkmode ? hljs_css.getAttribute('dark') : hljs_css.getAttribute('light'));
 
-    changeGiscusTheme(is_darkmode ? 'dark' : 'light')
+    changeGiscusTheme(getGiscusTheme(is_darkmode))
   };
 
 });

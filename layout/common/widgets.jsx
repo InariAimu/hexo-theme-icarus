@@ -1,7 +1,9 @@
-const logger = require('hexo-log')();
+const createLogger = require('hexo-log');
 const { Component } = require('inferno');
 const view = require('hexo-component-inferno/lib/core/view');
 const classname = require('hexo-component-inferno/lib/util/classname');
+
+const logger = createLogger.default();
 
 function formatWidgets(widgets) {
     const result = {};
@@ -41,7 +43,7 @@ function getColumnSizeClass(columnCount) {
         case 2:
             return 'is-4-tablet is-4-desktop is-4-widescreen';
         case 3:
-            return 'is-4-tablet is-4-desktop is-3-widescreen';
+            return 'is-4-tablet is-4-desktop is-20-widescreen';
     }
     return '';
 }

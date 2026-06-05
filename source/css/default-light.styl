@@ -76,6 +76,13 @@ del:active
         color: #fff !important
         transition: linear 0.2s
 
+    a.navbar-item[title="Dark Mode"],
+    a.navbar-item[title="Dark Mode"]:focus,
+    a.navbar-item[title="Dark Mode"]:focus-within,
+    a.navbar-item[title="Dark Mode"]:hover,
+    a.navbar-item[title="Dark Mode"].is-active
+        background-color: transparent !important
+
 .navbar-end
     .navbar-item
         i
@@ -93,20 +100,110 @@ del:active
 .searchbox
     z-index: 9999
 
-/* patch wrong radius of tags*/
-.card.widget
-    .card-content
-        .tags.has-addons
-                span:first-child
-                    border-top-left-radius: 4px
-                    border-bottom-left-radius: 4px
-                    border-bottom-right-radius: 0
-                    border-top-right-radius: 0
-                span:last-child
-                    border-top-left-radius: 0
-                    border-bottom-left-radius: 0
-                    border-bottom-right-radius: 4px
-                    border-top-right-radius: 4px
+/* compact tag widget */
+.card.widget[data-type="tags"]
+    .field.is-grouped
+        gap: .35rem
+
+        > .control,
+        > .control:not(:last-child)
+            margin: 0
+
+        &.is-grouped-multiline
+            > .control:last-child,
+            > .control:not(:last-child)
+                margin: 0
+
+    .tags.has-addons
+        margin-bottom: 0
+        border-radius: 4px
+
+        .tag
+            height: 1.55rem
+            min-height: 0
+            padding-left: .45rem
+            padding-right: .45rem
+            font-size: .72rem
+            line-height: 1
+            border: 1px solid rgba(0, 0, 0, .08)
+
+            &:first-child
+                background: rgba(0, 0, 0, .035)
+                color: #4a4a4a
+                border-right: 0
+                border-top-left-radius: 4px
+                border-bottom-left-radius: 4px
+                border-bottom-right-radius: 0
+                border-top-right-radius: 0
+
+            &:last-child:not(:first-child)
+                min-width: 1.35rem
+                justify-content: center
+                background: rgba(246, 79, 95, .1)
+                color: #c73f4d
+                border-color: rgba(246, 79, 95, .16)
+                border-top-left-radius: 0
+                border-bottom-left-radius: 0
+                border-bottom-right-radius: 4px
+                border-top-right-radius: 4px
+
+        &:hover
+            .tag:first-child
+                background: rgba(246, 79, 95, .12)
+                color: #a73542
+                border-color: rgba(246, 79, 95, .25)
+
+            .tag:last-child
+                background: $primary
+                color: #fff
+                border-color: $primary
+
+    .tag-widget-extra
+        margin-top: .55rem
+
+        summary
+            display: inline-flex
+            align-items: center
+            gap: .35rem
+            cursor: pointer
+            color: #4a4a4a
+            font-size: .72rem
+            line-height: 1
+            list-style: none
+            border-radius: 4px
+            border: 1px solid rgba(0, 0, 0, .08)
+            background: rgba(0, 0, 0, .035)
+            padding: .4rem .5rem
+
+            &::-webkit-details-marker
+                display: none
+
+            &::marker
+                content: ''
+
+            &:hover
+                color: #a73542
+                background: rgba(246, 79, 95, .1)
+                border-color: rgba(246, 79, 95, .18)
+
+        &[open]
+            summary
+                margin-bottom: .55rem
+
+        .tag-widget-extra-count
+            color: #c73f4d
+
+/* patch for profile follow button */
+.card.widget[data-type="profile"]
+    .profile-follow-button
+        background: rgba(246, 79, 95, .1)
+        border: 1px solid rgba(246, 79, 95, .16)
+        color: #c73f4d
+
+        &:hover
+            background: rgba(246, 79, 95, .16)
+            border-color: rgba(246, 79, 95, .28)
+            color: #a73542
 
 /* patch for profile buttons */
 .card.widget[data-type="profile"]
@@ -125,9 +222,36 @@ del:active
     a.is-active
         color: $primary
 
+.card.widget[data-type="categories"]
+    .menu-list
+        a:hover
+            color: $primary
+
+            .level-item
+                color: $primary
+
 .button.is-light, article.article
     .article-more
         border-radius: $radius
+
+article.article
+    .article-more
+        background: rgba(246, 79, 95, .1)
+        border: 1px solid rgba(246, 79, 95, .16)
+        color: #c73f4d
+
+        &:hover,
+        &:focus
+            background: rgba(246, 79, 95, .16)
+            border-color: rgba(246, 79, 95, .28)
+            color: #a73542
+
+.card-content.article > .title
+    a.link-muted
+        color: $text
+
+        &:hover
+            color: $primary
 
 /* patch breadcomb links */
 .breadcrumb a
@@ -180,9 +304,32 @@ del:active
 
 .card-content.article
     .content
+        .tabs
+            ul
+                border-bottom-color: lighten($primary, 70%)
+
+            li
+                a
+                    color: $text !important
+                    border-bottom-color: lighten($primary, 70%)
+
+                    &::after
+                        content: none !important
+
+                    &:hover
+                        color: $primary
+                        border-bottom-color: lighten($primary, 45%)
+
+                &.is-active
+                    a
+                        color: $primary !important
+                        border-bottom-color: $primary
+
+.card-content.article
+    .content
         h2
             border-bottom: 1px solid lighten($primary, 70%)
-            padding-bottom: 2px
+            padding-bottom: 15px
 
 .friend-list
     list-style: none

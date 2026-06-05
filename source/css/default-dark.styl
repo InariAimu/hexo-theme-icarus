@@ -3,7 +3,20 @@
 
 @import '../../include/style/const'
 
-$text-color-dark = #ccc
+$github-canvas-default-dark = #212830
+$github-canvas-subtle-dark = #2d333b
+$github-canvas-inset-dark = #1c2128
+$github-border-default-dark = #444c56
+$github-border-muted-dark = #373e47
+$github-neutral-muted-dark = rgba(99, 110, 123, .4)
+
+$text-color-dark = #d1d7e0
+$text-strong-dark = #d5dbe4
+$text-heading-dark = #d7dee8
+$text-muted-dark = #9aa7b4
+$text-subtle-dark = #768390
+$accent-readable-dark = #ff9aa5
+$accent-strong-dark = #ffb3bd
 
 /* patch for avatar */
 .image
@@ -29,22 +42,22 @@ $text-color-dark = #ccc
                         border-radius: $radius
 
                         &:hover
-                            background-color: #2b2b2b
+                            background-color: $github-canvas-inset-dark
 
 
 /* patch for article images */
 .card-content.article
     .content
         h1
-            color: $text-color-dark
+            color: $text-heading-dark
         h2
-            color: $text-color-dark
+            color: $text-strong-dark
         h3
-            color: $text-color-dark
+            color: $text-strong-dark
         h4
-            color: $text-color-dark
+            color: $text-strong-dark
         h5
-            color: $text-color-dark
+            color: $text-strong-dark
         img
             border-radius: $card-radius
 
@@ -69,14 +82,14 @@ del:active
     position: sticky;
     top: 0;
     z-index: 1000;
-    background-color: #454545c4
+    background-color: rgba(33, 40, 48, .82)
     -webkit-backdrop-filter: blur(20px)
     backdrop-filter: blur(20px)
 
 /* patch wrong color of navigation bar color */
 .navbar-item,
 .navbar-link
-    color: #f3f3f3
+    color: $text-strong-dark
 
 .navbar-logo:hover
     color: $primary !important
@@ -93,8 +106,15 @@ del:active
     a.navbar-item.is-active,
     .navbar-link.is-active
         background-color: $primary !important
-        color: $text-color-dark !important
+        color: #fff !important
         transition: linear 0.2s
+
+    a.navbar-item[title="Dark Mode"],
+    a.navbar-item[title="Dark Mode"]:focus,
+    a.navbar-item[title="Dark Mode"]:focus-within,
+    a.navbar-item[title="Dark Mode"]:hover,
+    a.navbar-item[title="Dark Mode"].is-active
+        background-color: transparent !important
 
 .navbar-end
     .navbar-item
@@ -115,7 +135,7 @@ del:active
     .searchbox-container,
     .searchbox-header,
     .searchbox-input
-        background-color: #3c3c3c
+        background-color: $github-canvas-default-dark
     
     .searchbox-result-item:hover
         background-color: #ffffff2e !important
@@ -127,25 +147,126 @@ del:active
 
 /* patch wrong color of cards */
 .card
-    background-color: #3c3c3c
+    background-color: $github-canvas-default-dark
     color: $text-color-dark
 
-/* patch wrong radius of tags*/
-.card.widget
-    .card-content
-        .tags.has-addons
-                span:first-child
-                    border-top-left-radius: 4px
-                    border-bottom-left-radius: 4px
-                    border-bottom-right-radius: 0
-                    border-top-right-radius: 0
-                span:last-child
-                    border-top-left-radius: 0
-                    border-bottom-left-radius: 0
-                    border-bottom-right-radius: 4px
-                    border-top-right-radius: 4px
-                    background: #5c5c5c
-                    color: #fff
+/* patch archive timeline end mask */
+.timeline
+    .media:last-child:after
+        background: $github-canvas-default-dark
+
+/* compact tag widget */
+.card.widget[data-type="tags"]
+    .field.is-grouped
+        gap: .35rem
+
+        > .control,
+        > .control:not(:last-child)
+            margin: 0
+
+        &.is-grouped-multiline
+            > .control:last-child,
+            > .control:not(:last-child)
+                margin: 0
+
+    .tags.has-addons
+        margin-bottom: 0
+        border-radius: 4px
+
+        .tag
+            height: 1.55rem
+            min-height: 0
+            padding-left: .45rem
+            padding-right: .45rem
+            font-size: .72rem
+            line-height: 1
+            border: 1px solid rgba(255, 255, 255, .12)
+
+            &:first-child
+                background: rgba(255, 255, 255, .06)
+                color: $text-color-dark
+                border-right: 0
+                border-top-left-radius: 4px
+                border-bottom-left-radius: 4px
+                border-bottom-right-radius: 0
+                border-top-right-radius: 0
+
+            &:last-child:not(:first-child)
+                min-width: 1.35rem
+                justify-content: center
+                background: rgba(246, 79, 95, .16)
+                color: #ff9aa5
+                border-color: rgba(246, 79, 95, .22)
+                border-top-left-radius: 0
+                border-bottom-left-radius: 0
+                border-bottom-right-radius: 4px
+                border-top-right-radius: 4px
+
+        &:hover
+            .tag:first-child
+                background: rgba(246, 79, 95, .22)
+                color: $text-heading-dark
+                border-color: rgba(246, 79, 95, .36)
+
+            .tag:last-child
+                background: $primary
+                color: #fff
+                border-color: $primary
+
+    .tag-widget-extra
+        margin-top: .55rem
+
+        summary
+            display: inline-flex
+            align-items: center
+            gap: .35rem
+            cursor: pointer
+            color: $text-color-dark
+            font-size: .72rem
+            line-height: 1
+            list-style: none
+            border-radius: 4px
+            border: 1px solid rgba(255, 255, 255, .12)
+            background: rgba(255, 255, 255, .04)
+            padding: .4rem .5rem
+
+            &::-webkit-details-marker
+                display: none
+
+            &::marker
+                content: ''
+
+            &:hover
+                color: $text-heading-dark
+                background: rgba(246, 79, 95, .18)
+                border-color: rgba(246, 79, 95, .28)
+
+        &[open]
+            summary
+                margin-bottom: .55rem
+
+        .tag-widget-extra-count
+            color: #ff9aa5
+
+/* patch for profile follow button */
+.card.widget[data-type="profile"]
+    .heading,
+    .is-size-6
+        color: $text-muted-dark
+
+    nav.level.is-mobile
+        .title
+            color: $text-strong-dark
+
+    .profile-follow-button
+        background: rgba(246, 79, 95, .16)
+        border: 1px solid rgba(246, 79, 95, .22)
+        color: #ffb0b8
+
+        &:hover
+            background: rgba(246, 79, 95, .24)
+            border-color: rgba(246, 79, 95, .36)
+            color: $accent-strong-dark
 
 /* patch for profile buttons */
 .card.widget[data-type="profile"]
@@ -154,6 +275,31 @@ del:active
             a:hover
                 background-color: #ffffff14
 
+.card.widget[data-type="recent-posts"]
+    .date,
+    .categories
+        color: $text-muted-dark
+
+    .title
+        color: $text-strong-dark
+
+.card.widget[data-type="categories"]
+    .tag
+        background: rgba(255, 255, 255, .06)
+        border: 1px solid rgba(255, 255, 255, .12)
+        color: $text-color-dark
+
+#toc
+    .menu-list
+        a
+            color: $text-muted-dark
+
+            &.is-active
+                color: $accent-readable-dark
+
+            .level-item
+                color: inherit
+
 /* patch wrong color of current page selector */
 .pagination
     .pagination-link.is-current
@@ -161,37 +307,69 @@ del:active
     .pagination-next,
     .pagination-link,
     .pagination-previous
-        background-color: #3c3c3c
-        color: #fff
+        background-color: $github-canvas-default-dark
+        color: $text-color-dark
     .pagination-next
         a
-            color: #fff
+            color: $text-color-dark
 
 /* patch wrong color of a links */
 .menu-list
+    a
+        color: $text-color-dark
+
+        .level-item
+            color: inherit
+
     a.is-active
-        color: $primary
-        background-color: #2b2b2b
+        color: $accent-readable-dark
+        background-color: $github-canvas-inset-dark
 
     a:hover
-        background-color: #2b2b2b
+        background-color: $github-canvas-inset-dark
+
+.card.widget[data-type="categories"]
+    .menu-list
+        a:hover
+            color: $accent-readable-dark
+            background-color: $github-canvas-inset-dark
+
+            .level-item
+                color: $accent-readable-dark
 
 .button.is-light, article.article
     .article-more
         border-radius: $radius
-        background-color: #2b2b2b
-        color: #fff
+        background-color: $github-canvas-inset-dark
+        color: $text-color-dark
+
+article.article
+    .article-more
+        background: rgba(246, 79, 95, .16)
+        border: 1px solid rgba(246, 79, 95, .22)
+        color: #ffb0b8
+
+        &:hover,
+        &:focus
+            background: rgba(246, 79, 95, .24)
+            border-color: rgba(246, 79, 95, .36)
+            color: $accent-strong-dark
 
 /* patch breadcomb links */
 .breadcrumb a
-    color: $primary
+    color: $accent-readable-dark
 
 // patch links
 .card-content.article
+    .article-meta
+        .level-item,
+        a
+            color: $text-muted-dark
+
     .content
         p,li
             a[target='_blank']
-                color: $primary
+                color: $accent-readable-dark
                 &:after
                     padding-left: 0.3rem
                     padding-right: 0.3rem
@@ -199,12 +377,12 @@ del:active
                     font-size: 12px
                     font-weight: 900
                     content: "\f08e"
-                    color: $primary
+                    color: $accent-readable-dark
                 &:hover
                     text-decoration: underline;
                     
             a:not([target='_blank']):not(.gallery-item) // patch internal links
-                color: $primary
+                color: $accent-readable-dark
                 &:after
                     padding-left: 0.3rem
                     padding-right: 0.3rem
@@ -215,11 +393,16 @@ del:active
                 &:hover
                     text-decoration: underline;
 
+        p,li,td,blockquote
+            code
+                color: $accent-readable-dark
+                background: rgba(255, 255, 255, .05)
+
         h1,h2,h3,h4,h5
             scroll-margin-top: 70px !important
             &:hover
                 a
-                    color: $primary
+                    color: $accent-readable-dark
                     &::after
                         content: "#"
                         position: absolute
@@ -227,15 +410,102 @@ del:active
 
 .card-content.article
     .content
-        h2
-            border-bottom: 1px solid mix($primary, #3c3c3c, 80%)
-            padding-bottom: 2px
+        .tabs
+            ul
+                border-bottom-color: $github-border-default-dark
+
+            li
+                a
+                    color: $text-color-dark !important
+                    border-bottom-color: $github-border-default-dark
+
+                    &::after
+                        content: none !important
+
+                    &:hover
+                        color: $accent-readable-dark
+                        border-bottom-color: $github-border-default-dark
+
+                &.is-active
+                    a
+                        color: $accent-readable-dark !important
+                        border-bottom-color: $accent-readable-dark
+
+        .message
+            background: $github-canvas-subtle-dark
+            border: 1px solid $github-border-muted-dark
+            color: $text-color-dark
+
+            .message-header
+                background: rgba(118, 131, 144, .2)
+                color: $text-heading-dark
+
+            .message-body
+                color: $text-color-dark
+                border-color: $github-border-muted-dark
+
+            &.is-info
+                background: rgba(56, 139, 253, .12)
+                border-color: rgba(56, 139, 253, .36)
+
+                .message-header
+                    background: rgba(56, 139, 253, .25)
+                    color: #c9e6ff
+
+                .message-body
+                    border-color: rgba(56, 139, 253, .45)
+
+            &.is-success
+                background: rgba(46, 160, 67, .13)
+                border-color: rgba(46, 160, 67, .36)
+
+                .message-header
+                    background: rgba(46, 160, 67, .25)
+                    color: #aff5b4
+
+                .message-body
+                    border-color: rgba(46, 160, 67, .45)
+
+            &.is-warning
+                background: rgba(187, 128, 9, .15)
+                border-color: rgba(187, 128, 9, .4)
+
+                .message-header
+                    background: rgba(187, 128, 9, .28)
+                    color: #f2cc60
+
+                .message-body
+                    border-color: rgba(187, 128, 9, .5)
+
+            &.is-danger
+                background: rgba(248, 81, 73, .14)
+                border-color: rgba(248, 81, 73, .38)
+
+                .message-header
+                    background: rgba(248, 81, 73, .26)
+                    color: #ffb3bd
+
+                .message-body
+                    border-color: rgba(248, 81, 73, .48)
 
 .card-content.article
     .content
+        h2
+            border-bottom: 1px solid mix($accent-readable-dark, $github-canvas-default-dark, 70%)
+            padding-bottom: 15px
+
+.card-content.article
+    .content
+        table
+            th
+                color: $text-strong-dark
+            th,
+            td
+                border-color: $github-border-default-dark
+
         blockquote
-            background-color: #2b2b2b
-            border-left-color: shade(#2b2b2b, 80%)
+            background-color: $github-canvas-inset-dark
+            border-left-color: $github-border-default-dark
 
 .friend-list
     list-style: none
@@ -253,7 +523,7 @@ del:active
         &:hover
             .link-content
                 padding-left: 22px
-                outline: 1px solid mix($primary, #3c3c3c, 80%)
+                outline: 1px solid mix($primary, $github-canvas-default-dark, 80%)
                 -webkit-backdrop-filter: none
                 backdrop-filter: none
                 transition: all 0.2s linear
@@ -275,7 +545,7 @@ del:active
         span
             display: block
             font-size: 12px
-            color: #bfbfbf
+            color: $text-muted-dark
 
         a                    
             max-width: 70%
@@ -283,7 +553,7 @@ del:active
             overflow: hidden
             white-space: nowrap       
 
-            color: $primary
+            color: $accent-readable-dark
             &:after
                 padding-left: 0.3rem
                 padding-right: 0.3rem
@@ -291,7 +561,7 @@ del:active
                 font-size: 12px
                 font-weight: 900
                 content: "\f08e"
-                color: lighten($primary, 20%)
+                color: $accent-strong-dark
             &:hover
                 text-decoration: underline;
 
@@ -303,10 +573,10 @@ del:active
         border-radius: 6px
         margin-bottom: 16px
         white-space: nowrap
-        background-image: linear-gradient(to right, #3c3c3cef,#3c3c3c5f)
+        background-image: linear-gradient(to right, rgba(33, 40, 48, .94), rgba(33, 40, 48, .37))
         -webkit-backdrop-filter: blur(3px)
         backdrop-filter: blur(3px)
-        outline: 2px solid #3c3c3c
+        outline: 2px solid $github-canvas-default-dark
         transition: all 0.2s linear
 
     .link-cover
@@ -328,44 +598,63 @@ del:active
     background: $primary
 
 body
-    background-color: #2b2b2b
+    background-color: $github-canvas-inset-dark
     
 .link-muted
-    color: #fff
+    color: $text-muted-dark
 
 .menu-label
-    color: #fff
+    color: $text-muted-dark
 
 .level-item
-    color: #fff
+    color: $text-color-dark
 
 .title
-    color: #fff
+    color: $text-strong-dark
+
+.card-content.article > .title
+    color: $text-heading-dark
+
+    a.link-muted
+        color: $text-heading-dark
+
+        &:hover
+            color: $accent-readable-dark
 
 strong
-    color: #fff
+    color: $text-strong-dark
 
 article.media
     .media-content
-        color: #fff
+        color: $text-color-dark
 
 .article-licensing
-    background: #454545
-    color: #fff
+    background: $github-canvas-subtle-dark
+    color: $text-color-dark
+
+    h6
+        color: $text-muted-dark
+
+    a
+        color: $accent-readable-dark
+
+    .licensing-title
+        a
+            color: $accent-readable-dark !important
 
 .footer
-    background-color: #3c3c3c
+    background-color: $github-canvas-default-dark
 
     .footer-logo.is-block.mb-2
-        color: $primary
+        color: $accent-readable-dark
 
     .is-size-7
-        color: #fff
+        color: $text-muted-dark
         a
-            color: $primary
+            color: $accent-readable-dark
 
 #back-to-top
-    color: #fff
+    color: $text-muted-dark
 
     &:hover
-        color: #fff
+        color: $text-heading-dark
