@@ -23,6 +23,33 @@
         max-width: $desktop - 2 * $gap
         width: $desktop - 2 * $gap
 
+@media screen and (min-width: 2200px)
+    .is-2-column .container
+        max-width: $fullhd - 2 * $gap
+        width: $fullhd - 2 * $gap
+
+    .is-3-column .container
+        max-width: $fullhd
+        width: $fullhd
+
+@media screen and (hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 500px)
+    body.is-2-column > .section > .container > .columns,
+    body.is-3-column > .section > .container > .columns
+        display: block !important
+
+    body.is-2-column .column-main,
+    body.is-3-column .column-main
+        flex: none !important
+        width: auto !important
+
+    body.is-2-column .column-left,
+    body.is-2-column .column-right,
+    body.is-2-column .column-right-shadow,
+    body.is-3-column .column-left,
+    body.is-3-column .column-right,
+    body.is-3-column .column-right-shadow
+        display: none !important
+
 +tablet()
     .is-sticky
         position: -webkit-sticky

@@ -40,6 +40,9 @@ class Navbar extends Component {
         }
 
         return <nav class="navbar navbar-main">
+            <button class="button navbar-landscape-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+                <i class="fas fa-bars"></i>
+            </button>
             <div class="container navbar-container">
                 <div class="navbar-brand justify-content-center">
                     <a class="navbar-item navbar-logo" href={siteUrl}>

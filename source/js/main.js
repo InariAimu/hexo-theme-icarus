@@ -1,6 +1,58 @@
 /* eslint-disable node/no-unsupported-features/node-builtins */
 (function($, moment, ClipboardJS, config) {
-    $('.article img:not(".not-gallery-item")').each(function() {
+    const readablePortraitClass = 'is-readable-portrait';
+    const $articleImages = $('.article img:not(.not-gallery-item)');
+
+    function classifyArticleImage(img) {
+        if (!img.naturalWidth || !img.naturalHeight) {
+            return;
+        }
+
+        const $img = $(img);
+        const content = img.closest('.content');
+        if (!content) {
+            return;
+        }
+
+        const contentWidth = content.clientWidth;
+        if (!contentWidth) {
+            return;
+        }
+
+        const aspectRatio = img.naturalHeight / img.naturalWidth;
+        const defaultWidth = Math.min(img.naturalWidth, contentWidth);
+        const defaultHeight = defaultWidth * aspectRatio;
+        const maxReadableHeight = contentWidth;
+        const fillsColumn = img.naturalWidth >= contentWidth * 0.95;
+        const isOrdinaryPortrait = aspectRatio > 1.25 && aspectRatio <= 2.2;
+        const shouldLimitHeight = fillsColumn && isOrdinaryPortrait && defaultHeight > maxReadableHeight;
+
+        $img.toggleClass(readablePortraitClass, shouldLimitHeight);
+        if (shouldLimitHeight) {
+            img.style.setProperty('--readable-portrait-max-height', contentWidth + 'px');
+        } else {
+            img.style.removeProperty('--readable-portrait-max-height');
+        }
+    }
+
+    function classifyArticleImages() {
+        $articleImages.each(function() {
+            classifyArticleImage(this);
+        });
+    }
+
+    $articleImages.each(function() {
+        this.loading = 'lazy';
+        this.decoding = 'async';
+
+        if (this.complete) {
+            classifyArticleImage(this);
+        } else {
+            $(this).one('load', function() {
+                classifyArticleImage(this);
+            });
+        }
+
         // wrap images with link and add caption if possible
         if ($(this).parent('a').length === 0) {
             $(this).wrap('<a class="gallery-item" href="' + $(this).attr('src') + '"></a>');
@@ -9,6 +61,7 @@
             }
         }
     });
+    $(window).on('resize', classifyArticleImages);
 
     if (typeof $.fn.lightGallery === 'function') {
         $('.article').lightGallery({ selector: '.gallery-item' });
@@ -42,6 +95,37 @@
     }
     adjustNavbar();
     $(window).resize(adjustNavbar);
+
+    const $navbarMain = $('.navbar-main');
+    const $navbarLandscapeToggle = $('.navbar-landscape-toggle');
+
+    function setLandscapeMenu(open) {
+        $navbarMain.toggleClass('is-landscape-menu-open', open);
+        $navbarLandscapeToggle.attr('aria-expanded', open ? 'true' : 'false');
+        $navbarLandscapeToggle.find('i').toggleClass('fa-bars', !open).toggleClass('fa-times', open);
+    }
+
+    $navbarLandscapeToggle.on('click', function(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        setLandscapeMenu(!$navbarMain.hasClass('is-landscape-menu-open'));
+    });
+
+    $(document).on('click', function(event) {
+        if ($navbarMain.hasClass('is-landscape-menu-open') && $(event.target).closest('.navbar-main').length === 0) {
+            setLandscapeMenu(false);
+        }
+    });
+
+    $(document).on('keydown', function(event) {
+        if (event.key === 'Escape') {
+            setLandscapeMenu(false);
+        }
+    });
+
+    $('.navbar-main .navbar-menu a').on('click', function() {
+        setLandscapeMenu(false);
+    });
 
     function toggleFold(codeBlock, isFolded) {
         const $toggle = $(codeBlock).find('.fold i');
